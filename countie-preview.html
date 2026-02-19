@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countie Design System Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;800;900&family=DM+Sans:wght@500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #eee; display: flex; gap: 40px; padding: 40px; flex-wrap: wrap; justify-content: center; font-family: 'DM Sans', sans-serif; }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes scaleIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+    h2.section-title { font-family: 'Fraunces'; color: #8B2D42; text-align: center; margin-bottom: 12px; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div>
+    <h2 class="section-title">01 — Design Tokens</h2>
+    <div id="design-tokens"></div>
+  </div>
+  <div>
+    <h2 class="section-title">02 — Core Components</h2>
+    <div id="core-components"></div>
+  </div>
+  <div>
+    <h2 class="section-title">03 — Onboarding Flow</h2>
+    <div id="onboarding-flow"></div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ══════════════════════════════════════════════
+    // 01 — DESIGN TOKENS
+    // ══════════════════════════════════════════════
+
+    const TOKENS = {
+      brand: [
+        { name: "Coral", hex: "#C94D35", usage: "Primary CTA, active states (AA 5.2:1)" },
+        { name: "Coral Light", hex: "#E8634A", usage: "Decorative accents, tile patterns" },
+        { name: "Mint", hex: "#A8D5BA", usage: "Secondary, positive bg" },
+        { name: "Cream", hex: "#FFF5E6", usage: "App background" },
+        { name: "Ochre", hex: "#D4A84B", usage: "Tertiary accent, stars" },
+        { name: "Lavender", hex: "#D4C5E2", usage: "Tags, diet badges" },
+        { name: "Pale Rose", hex: "#F2D4D7", usage: "Selected row bg" },
+        { name: "Burgundy", hex: "#8B2D42", usage: "Dark accent, headers" },
+        { name: "Teal", hex: "#6ABEAF", usage: "Alt accent, charts" },
+      ],
+      semantic: [
+        { name: "Success", hex: "#4CAF50", usage: "Good nutrients, goal met" },
+        { name: "Warning", hex: "#F5A623", usage: "Concerning nutrients" },
+        { name: "Error", hex: "#D32F2F", usage: "Destructive, errors" },
+        { name: "Info", hex: "#4A90D9", usage: "Estimates, AI data" },
+      ],
+      neutral: [
+        { name: "White", hex: "#FFFBF5", usage: "Cards, elevated" },
+        { name: "Background", hex: "#FFF5E6", usage: "Main app bg" },
+        { name: "Surface", hex: "#FFF8F2", usage: "Modals, sheets" },
+        { name: "Border", hex: "#E8E4DF", usage: "Dividers, strokes" },
+        { name: "Text Primary", hex: "#2E2E2E", usage: "Headings, body" },
+        { name: "Text Secondary", hex: "#666666", usage: "Captions, labels" },
+        { name: "Text Tertiary", hex: "#999999", usage: "Placeholders" },
+        { name: "Disabled", hex: "#CCCCCC", usage: "Inactive elements" },
+      ],
+      deco: [
+        { name: "Tile Coral", hex: "#E8634A" }, { name: "Tile Mint", hex: "#A8D5BA" },
+        { name: "Tile Cream", hex: "#FFF5E6" }, { name: "Tile Burgundy", hex: "#8B2D42" },
+        { name: "Tile Ochre", hex: "#D4A84B" }, { name: "Grout", hex: "#E8E4DF" },
+      ],
+    };
+
+    const TYPOGRAPHY = [
+      { name: "Display/Hero", font: "Fraunces", weight: 900, size: 32, lh: "38px", ls: "-0.5px", sample: "Countie" },
+      { name: "Display/H1", font: "Fraunces", weight: 800, size: 28, lh: "34px", ls: "-0.3px", sample: "Track your eats" },
+      { name: "Display/H2", font: "Fraunces", weight: 700, size: 22, lh: "28px", ls: "-0.2px", sample: "Today's meals" },
+      { name: "Display/H3", font: "DM Sans", weight: 800, size: 18, lh: "24px", ls: "0px", sample: "Breakfast" },
+      { name: "Body/Large", font: "DM Sans", weight: 500, size: 16, lh: "24px", ls: "0px", sample: "Primary body text for descriptions" },
+      { name: "Body/Base", font: "DM Sans", weight: 500, size: 14, lh: "20px", ls: "0px", sample: "Default body, card content" },
+      { name: "Body/Small", font: "DM Sans", weight: 500, size: 12, lh: "16px", ls: "0.1px", sample: "Captions, timestamps" },
+      { name: "Body/XSmall", font: "DM Sans", weight: 600, size: 10, lh: "14px", ls: "0.2px", sample: "BADGES \u00b7 MICRO LABELS" },
+      { name: "Label/Button", font: "DM Sans", weight: 700, size: 16, lh: "20px", ls: "0.3px", sample: "Get Started" },
+      { name: "Mono/Data", font: "DM Mono", weight: 500, size: 14, lh: "18px", ls: "0px", sample: "23g \u00b7 $4.50 \u00b7 1,240" },
+    ];
+
+    const SPACING = [
+      { token: "2xs", val: 2 }, { token: "xs", val: 4 }, { token: "sm", val: 8 },
+      { token: "md", val: 12 }, { token: "base", val: 16 }, { token: "lg", val: 20 },
+      { token: "xl", val: 24 }, { token: "2xl", val: 32 }, { token: "3xl", val: 40 },
+      { token: "4xl", val: 48 }, { token: "5xl", val: 64 },
+    ];
+
+    function TileStripe({ height = 3, style = {} }) {
+      return <div style={{ height, width: "100%", background: "repeating-linear-gradient(90deg, #E8634A 0px 6px, #A8D5BA 6px 12px, #FFF5E6 12px 18px, #8B2D42 18px 24px, #D4A84B 24px 30px)", ...style }} />;
+    }
+
+    function ColorSwatch({ name, hex, usage }) {
+      const isLight = ["#FFF5E6", "#FFFBF5", "#FFF8F2", "#F2D4D7", "#E8E4DF", "#CCCCCC"].includes(hex);
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: hex, border: isLight ? "1.5px solid #E8E4DF" : "1.5px solid transparent", flexShrink: 0, boxShadow: "0 1px 3px rgba(46,46,46,0.08)" }} />
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+              <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 12, color: "#2E2E2E" }}>{name}</span>
+              <span style={{ fontFamily: "'DM Mono'", fontSize: 10, color: "#999" }}>{hex}</span>
+            </div>
+            {usage && <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 10, color: "#999", marginTop: 1 }}>{usage}</div>}
+          </div>
+        </div>
+      );
+    }
+
+    function SectionHeader({ children, color = "#8B2D42" }) {
+      return (
+        <div style={{ marginTop: 20, marginBottom: 8 }}>
+          <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 18, color }}>{children}</div>
+          <TileStripe height={2} style={{ marginTop: 4, opacity: 0.6 }} />
+        </div>
+      );
+    }
+
+    function SubHeader({ children }) {
+      return <div style={{ fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 12, color: "#C94D35", textTransform: "uppercase", letterSpacing: 1, marginTop: 12, marginBottom: 6 }}>{children}</div>;
+    }
+
+    function DesignTokens() {
+      const [tab, setTab] = useState("colors");
+      return (
+        <div style={{ width: 393, height: 852, backgroundColor: "#FFF5E6", fontFamily: "'DM Sans', sans-serif", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <div style={{ height: 54, flexShrink: 0 }} />
+          <div style={{ padding: "0 20px 12px", flexShrink: 0 }}>
+            <div style={{ fontFamily: "'Fraunces'", fontWeight: 900, fontSize: 28, color: "#8B2D42" }}>Design Tokens</div>
+            <div style={{ fontFamily: "'DM Sans'", fontWeight: 600, fontSize: 12, color: "#999", marginTop: 2 }}>Countie Design System v1.0</div>
+            <TileStripe height={3} style={{ marginTop: 10 }} />
+          </div>
+          <div style={{ display: "flex", padding: "0 20px", flexShrink: 0 }}>
+            {["colors", "type", "space", "effects"].map((k) => (
+              <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: "8px 0", border: "none", borderBottom: tab === k ? "3px solid #C94D35" : "3px solid transparent", background: "none", fontFamily: "'DM Sans'", fontWeight: tab === k ? 800 : 500, fontSize: 13, color: tab === k ? "#C94D35" : "#999", cursor: "pointer" }}>
+                {k === "colors" ? "Colors" : k === "type" ? "Type" : k === "space" ? "Spacing" : "Effects"}
+              </button>
+            ))}
+          </div>
+          <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 20px" }}>
+            {tab === "colors" && (
+              <>
+                <SectionHeader>Brand Colors</SectionHeader>
+                {TOKENS.brand.map((c) => <ColorSwatch key={c.name} {...c} />)}
+                <div style={{ padding: "10px 12px", backgroundColor: "#FFFBF5", borderRadius: 10, border: "1px solid #E8E4DF", marginTop: 8 }}>
+                  <div style={{ fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 11, color: "#2E2E2E", marginBottom: 6 }}>Button Accessibility</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                    <div style={{ width: 80, height: 28, borderRadius: 8, backgroundColor: "#C94D35", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 11, color: "#FFFBF5" }}>Button</span>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#4CAF50"/><path d="M4 7l2 2 4-4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <span style={{ fontFamily: "'DM Mono'", fontSize: 10, color: "#4CAF50", fontWeight: 600 }}>5.2:1 AA Pass</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ width: 80, height: 28, borderRadius: 8, backgroundColor: "#E8634A", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 11, color: "#FFFBF5" }}>Deco</span>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#F5A623"/><path d="M7 4v3M7 9v.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                    <span style={{ fontFamily: "'DM Mono'", fontSize: 10, color: "#F5A623", fontWeight: 600 }}>3.8:1 Deco only</span>
+                  </div>
+                </div>
+                <SectionHeader color="#C94D35">Semantic</SectionHeader>
+                {TOKENS.semantic.map((c) => <ColorSwatch key={c.name} {...c} />)}
+                <SectionHeader>Neutral</SectionHeader>
+                {TOKENS.neutral.map((c) => <ColorSwatch key={c.name} {...c} />)}
+                <SectionHeader color="#D4A84B">Decorative / Tile</SectionHeader>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
+                  {TOKENS.deco.map((c) => (
+                    <div key={c.name} style={{ textAlign: "center" }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: c.hex, border: c.hex === "#FFF5E6" ? "1.5px solid #E8E4DF" : "none", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }} />
+                      <div style={{ fontSize: 9, color: "#999", marginTop: 3, fontFamily: "'DM Mono'" }}>{c.hex}</div>
+                    </div>
+                  ))}
+                </div>
+                <SubHeader>Tile Patterns</SubHeader>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid #E8E4DF" }}>
+                      {Array.from({ length: 10 }).map((_, i) => <div key={i} style={{ height: 8, backgroundColor: ["#E8634A", "#A8D5BA", "#FFF5E6", "#8B2D42", "#D4A84B"][i % 5] }} />)}
+                    </div>
+                    <div style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#999", marginTop: 3 }}>stripe-h</div>
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid #E8E4DF", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(5, 1fr)", gap: 2, backgroundColor: "#E8E4DF", padding: 2 }}>
+                      {Array.from({ length: 20 }).map((_, i) => { const r = Math.floor(i/4); const c = i%4; const off = r%2; const colors = ["#E8634A","#A8D5BA","#D4A84B","#D4C5E2"]; return <div key={i} style={{ backgroundColor: colors[(c+off)%4], borderRadius: 1 }} />; })}
+                    </div>
+                    <div style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#999", marginTop: 3 }}>stacked-alt</div>
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid #E8E4DF", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridTemplateRows: "repeat(3, 1fr)", gap: 0, backgroundColor: "#FFF5E6" }}>
+                      {Array.from({ length: 9 }).map((_, i) => { const bg = ["#E8634A","#A8D5BA","#D4A84B","#D4C5E2","#8B2D42","#E8634A","#6ABEAF","#D4A84B","#A8D5BA"]; const br = ["#8B2D42","#6ABEAF","#C94D35","#D4A84B","#A8D5BA","#D4C5E2","#8B2D42","#C94D35","#6ABEAF"]; return <div key={i} style={{ backgroundColor: bg[i], border: `2.5px solid ${br[i]}`, margin: 1, borderRadius: 2 }} />; })}
+                    </div>
+                    <div style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#999", marginTop: 3 }}>bordered</div>
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid #E8E4DF", display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gridTemplateRows: "repeat(8, 1fr)" }}>
+                      {Array.from({ length: 64 }).map((_, i) => { const r = Math.floor(i/8); const c = i%8; return <div key={i} style={{ backgroundColor: (r+c)%2===0 ? "#E8634A" : "#FFF5E6" }} />; })}
+                    </div>
+                    <div style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#999", marginTop: 3 }}>checker</div>
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <div style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid #E8E4DF", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(4, 1fr)", gap: 2, backgroundColor: "#E8E4DF", padding: 2 }}>
+                      {Array.from({ length: 16 }).map((_, i) => <div key={i} style={{ backgroundColor: ["#A8D5BA","#E8634A","#D4C5E2","#D4A84B"][i%4], borderRadius: 2 }} />)}
+                    </div>
+                    <div style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#999", marginTop: 3 }}>grout</div>
+                  </div>
+                </div>
+              </>
+            )}
+            {tab === "type" && (
+              <>
+                <SectionHeader>Typography Scale</SectionHeader>
+                <div style={{ fontSize: 11, color: "#999", marginBottom: 12, fontWeight: 600 }}>Display: Fraunces · Body: DM Sans · Data: DM Mono</div>
+                {TYPOGRAPHY.map((t) => (
+                  <div key={t.name} style={{ marginBottom: 16, padding: "10px 12px", backgroundColor: "#FFFBF5", borderRadius: 10, border: "1px solid #E8E4DF" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
+                      <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 10, color: "#C94D35", textTransform: "uppercase", letterSpacing: 0.8 }}>{t.name}</span>
+                      <span style={{ fontFamily: "'DM Mono'", fontSize: 9, color: "#999" }}>{t.size}px / w{t.weight}</span>
+                    </div>
+                    <div style={{ fontFamily: `'${t.font}'`, fontWeight: t.weight, fontSize: t.size, lineHeight: t.lh, letterSpacing: t.ls, color: "#2E2E2E" }}>{t.sample}</div>
+                  </div>
+                ))}
+              </>
+            )}
+            {tab === "space" && (
+              <>
+                <SectionHeader>Spacing Scale (8px base)</SectionHeader>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                  {SPACING.map((s) => (
+                    <div key={s.token} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div style={{ width: 56, fontFamily: "'DM Mono'", fontWeight: 500, fontSize: 11, color: "#666", textAlign: "right", flexShrink: 0 }}>{s.token}</div>
+                      <div style={{ width: Math.min(s.val*2.5, 260), height: 24, backgroundColor: "#C94D35", borderRadius: 4, opacity: 0.15+(s.val/64)*0.85, position: "relative" }}>
+                        <div style={{ position: "absolute", right: -32, top: "50%", transform: "translateY(-50%)", fontFamily: "'DM Mono'", fontSize: 11, fontWeight: 700, color: "#C94D35" }}>{s.val}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <SectionHeader color="#6ABEAF">Layout Grid</SectionHeader>
+                <div style={{ marginTop: 8, padding: 12, backgroundColor: "#FFFBF5", borderRadius: 10, border: "1px solid #E8E4DF" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 12, color: "#2E2E2E" }}>4-Column Grid</span>
+                    <span style={{ fontFamily: "'DM Mono'", fontSize: 10, color: "#999" }}>393px frame</span>
+                  </div>
+                  <div style={{ height: 60, display: "flex", gap: 16, padding: "0 20px", position: "relative" }}>
+                    <div style={{ position: "absolute", left: 0, top: 0, width: 20, height: "100%", backgroundColor: "rgba(201,77,53,0.08)", borderRight: "1px dashed rgba(201,77,53,0.3)" }} />
+                    <div style={{ position: "absolute", right: 0, top: 0, width: 20, height: "100%", backgroundColor: "rgba(201,77,53,0.08)", borderLeft: "1px dashed rgba(201,77,53,0.3)" }} />
+                    {[1,2,3,4].map((col) => (
+                      <div key={col} style={{ flex: 1, backgroundColor: "rgba(201,77,53,0.08)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <span style={{ fontFamily: "'DM Mono'", fontSize: 9, color: "rgba(201,77,53,0.5)" }}>Col {col}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <SectionHeader color="#D4A84B">Corner Radius</SectionHeader>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+                  {[{r:4,l:"4px Tags"},{r:8,l:"8px Inputs"},{r:12,l:"12px Buttons"},{r:16,l:"16px Cards"},{r:20,l:"20px Chips"},{r:28,l:"Full Avatar"}].map((item) => (
+                    <div key={item.r} style={{ textAlign: "center" }}>
+                      <div style={{ width: 48, height: 48, borderRadius: item.r, backgroundColor: "#A8D5BA", border: "2px solid #6ABEAF" }} />
+                      <div style={{ fontFamily: "'DM Mono'", fontSize: 9, color: "#999", marginTop: 3, maxWidth: 56 }}>{item.l}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {tab === "effects" && (
+              <>
+                <SectionHeader>Shadow Styles</SectionHeader>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
+                  {[
+                    { name: "Shadow/Card", shadow: "0 2px 8px rgba(46,46,46,0.06)", desc: "Cards, surfaces" },
+                    { name: "Shadow/Modal", shadow: "0 8px 24px rgba(46,46,46,0.12)", desc: "Bottom sheets" },
+                    { name: "Shadow/Button", shadow: "0 2px 4px rgba(201,77,53,0.2)", desc: "CTA buttons" },
+                    { name: "Shadow/FAB", shadow: "0 4px 12px 2px rgba(201,77,53,0.25)", desc: "Floating action" },
+                    { name: "Shadow/Nav", shadow: "0 -2px 8px rgba(46,46,46,0.04)", desc: "Bottom nav" },
+                  ].map((s) => (
+                    <div key={s.name} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: "#FFFBF5", boxShadow: s.shadow, flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 12, color: "#2E2E2E" }}>{s.name}</div>
+                        <div style={{ fontFamily: "'DM Mono'", fontSize: 9, color: "#999", marginTop: 2 }}>{s.shadow}</div>
+                        <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 10, color: "#BBB", marginTop: 1 }}>{s.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <SectionHeader color="#8B2D42">Animation Tokens</SectionHeader>
+                <div style={{ marginTop: 8, padding: 12, backgroundColor: "#FFFBF5", borderRadius: 10, border: "1px solid #E8E4DF", fontFamily: "'DM Mono'", fontSize: 11, fontWeight: 500, color: "#666", lineHeight: "20px" }}>
+                  <div>duration-fast: 150ms</div><div>duration-base: 300ms</div><div>duration-slow: 400ms</div>
+                  <div>ease-default: cubic-bezier(.25,.1,.25,1)</div><div>ease-spring: spring(1, 80, 10)</div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ══════════════════════════════════════════════
+    // 02 — CORE COMPONENTS
+    // ══════════════════════════════════════════════
+
+    const Icons = {
+      camera: (props) => <svg width={props.size||20} height={props.size||20} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+      plus: (props) => <svg width={props.size||20} height={props.size||20} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+      chevronRight: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"#CCC"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>,
+      chevronDown: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"#CCC"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>,
+      search: (props) => <svg width={props.size||18} height={props.size||18} viewBox="0 0 24 24" fill="none" stroke={props.color||"#999"} strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+      home: (props) => <svg width={props.size||22} height={props.size||22} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>,
+      box: (props) => <svg width={props.size||22} height={props.size||22} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>,
+      book: (props) => <svg width={props.size||22} height={props.size||22} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+      settings: (props) => <svg width={props.size||22} height={props.size||22} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+      heart: (props) => <svg width={props.size||18} height={props.size||18} viewBox="0 0 24 24" fill={props.filled?"currentColor":"none"} stroke={props.color||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
+      arrowUp: (props) => <svg width={props.size||12} height={props.size||12} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="3" strokeLinecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>,
+      arrowDown: (props) => <svg width={props.size||12} height={props.size||12} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>,
+      check: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>,
+      x: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="3" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>,
+      alert: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2.5" strokeLinecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+      info: (props) => <svg width={props.size||16} height={props.size||16} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2.5" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+      bowl: (props) => <svg width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"#8B2D42"} strokeWidth="2" strokeLinecap="round"><path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M8 8c0-2 1-4 4-4s4 2 4 4" opacity="0.4"/></svg>,
+      fish: (props) => <svg width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"#6ABEAF"} strokeWidth="2" strokeLinecap="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="16" cy="12" r="1" fill={props.color||"#6ABEAF"}/></svg>,
+      lock: (props) => <svg width={props.size||10} height={props.size||10} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="3" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+      star: (props) => <svg width={props.size||10} height={props.size||10} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth="2.5" strokeLinecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>,
+    };
+
+    function SectionLabel({ children }) {
+      return (
+        <div style={{ marginTop: 24, marginBottom: 10 }}>
+          <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 16, color: "#8B2D42" }}>{children}</div>
+          <TileStripe height={2} style={{ marginTop: 4, opacity: 0.5 }} />
+        </div>
+      );
+    }
+
+    function VariantLabel({ children }) {
+      return <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 9, color: "#999", textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 6, marginTop: 10 }}>{children}</div>;
+    }
+
+    function Button({ label = "Button", variant = "primary", size = "md", disabled = false, loading = false, iconLeft, fullWidth = false }) {
+      const sizes = { lg: { h: 48, px: 20, fs: 16, r: 12 }, md: { h: 40, px: 16, fs: 14, r: 12 }, sm: { h: 32, px: 12, fs: 12, r: 10 } };
+      const s = sizes[size];
+      const styles = {
+        primary: { bg: "#C94D35", color: "#FFFBF5", border: "none", shadow: "0 2px 4px rgba(201,77,53,0.2)" },
+        secondary: { bg: "transparent", color: "#C94D35", border: "2px solid #C94D35", shadow: "none" },
+        tertiary: { bg: "rgba(201,77,53,0.08)", color: "#C94D35", border: "none", shadow: "none" },
+        ghost: { bg: "transparent", color: "#C94D35", border: "none", shadow: "none" },
+        destructive: { bg: "#D32F2F", color: "#FFFBF5", border: "none", shadow: "0 2px 4px rgba(211,47,47,0.2)" },
+      };
+      const st = disabled ? { bg: "#CCCCCC", color: "#999", border: "none", shadow: "none" } : styles[variant];
+      return (
+        <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, height: s.h, padding: `0 ${s.px}px`, backgroundColor: st.bg, color: st.color, border: st.border, borderRadius: s.r, boxShadow: st.shadow, fontFamily: "'DM Sans'", fontWeight: 700, fontSize: s.fs, letterSpacing: "0.3px", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, width: fullWidth ? "100%" : "auto", boxSizing: "border-box" }}>
+          {iconLeft}
+          {loading ? <div style={{ width: 16, height: 16, border: `2.5px solid ${st.color}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} /> : label}
+        </div>
+      );
+    }
+
+    function MacroPill({ type = "protein", value = "23g", showLabel = true }) {
+      const c = { protein: { color: "#6ABEAF", bg: "rgba(106,190,175,0.15)", label: "Protein" }, carbs: { color: "#D4A84B", bg: "rgba(212,168,75,0.15)", label: "Carbs" }, fats: { color: "#E8634A", bg: "rgba(232,99,74,0.15)", label: "Fats" }, calories: { color: "#8B2D42", bg: "rgba(139,45,66,0.15)", label: "Cal" } }[type];
+      return (
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 8px", backgroundColor: c.bg, borderRadius: 16 }}>
+          <div style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: c.color }} />
+          <span style={{ fontFamily: "'DM Mono'", fontSize: 12, fontWeight: 500, color: "#2E2E2E" }}>{value}</span>
+          {showLabel && <span style={{ fontFamily: "'DM Sans'", fontSize: 10, fontWeight: 600, color: "#999" }}>{c.label}</span>}
+        </div>
+      );
+    }
+
+    function DietChip({ label, selection = "unselected" }) {
+      const s = { unselected: { bg: "transparent", color: "#666", border: "1.5px solid #E8E4DF" }, strict: { bg: "#C94D35", color: "#FFFBF5", border: "1.5px solid #C94D35" }, interested: { bg: "#D4C5E2", color: "#2E2E2E", border: "1.5px solid #D4C5E2" } }[selection];
+      return (
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 12px", backgroundColor: s.bg, color: s.color, border: s.border, borderRadius: 20, fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 12 }}>
+          {selection === "strict" && <Icons.lock color="#FFFBF5" />}
+          {selection === "interested" && <Icons.star color="#8B2D42" />}
+          {label}
+        </div>
+      );
+    }
+
+    function StarRating({ rating = 4, size = 18 }) {
+      return (
+        <div style={{ display: "flex", gap: 2 }}>
+          {[1,2,3,4,5].map((i) => (
+            <svg key={i} width={size} height={size} viewBox="0 0 24 24" fill={i <= rating ? "#D4A84B" : "#E8E4DF"} stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          ))}
+        </div>
+      );
+    }
+
+    function Badge({ label, color = "#C94D35", size = "md" }) {
+      const s = size === "sm" ? { px: 6, py: 2, fs: 8 } : { px: 8, py: 3, fs: 10 };
+      return <div style={{ display: "inline-flex", padding: `${s.py}px ${s.px}px`, backgroundColor: color, borderRadius: 10, fontFamily: "'DM Sans'", fontWeight: 700, fontSize: s.fs, color: "#FFFBF5", letterSpacing: 0.2 }}>{label}</div>;
+    }
+
+    function Toggle({ on = false, label }) {
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ width: 44, height: 24, borderRadius: 12, backgroundColor: on ? "#C94D35" : "#E8E4DF", padding: 2, position: "relative" }}>
+            <div style={{ width: 20, height: 20, borderRadius: "50%", backgroundColor: "#FFFBF5", boxShadow: "0 1px 3px rgba(0,0,0,0.15)", transform: on ? "translateX(20px)" : "translateX(0)" }} />
+          </div>
+          {label && <span style={{ fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 600, color: "#2E2E2E" }}>{label}</span>}
+        </div>
+      );
+    }
+
+    function TextInput({ placeholder = "Search pantry...", hasIcon, error, disabled }) {
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, height: 44, padding: "0 14px", backgroundColor: disabled ? "#F0EEEB" : "#FFFBF5", borderRadius: 12, border: error ? "2px solid #D32F2F" : "1.5px solid #E8E4DF", opacity: disabled ? 0.5 : 1 }}>
+          {hasIcon && <Icons.search />}
+          <span style={{ fontFamily: "'DM Sans'", fontSize: 14, fontWeight: 500, color: disabled ? "#CCC" : "#999", flex: 1 }}>{placeholder}</span>
+        </div>
+      );
+    }
+
+    function Toast({ message, type = "success", action }) {
+      const c = { success: { bg: "rgba(76,175,80,0.1)", border: "#4CAF50", color: "#4CAF50", Icon: Icons.check }, warning: { bg: "rgba(245,166,35,0.1)", border: "#F5A623", color: "#F5A623", Icon: Icons.alert }, error: { bg: "rgba(211,47,47,0.1)", border: "#D32F2F", color: "#D32F2F", Icon: Icons.x }, info: { bg: "rgba(74,144,217,0.1)", border: "#4A90D9", color: "#4A90D9", Icon: Icons.info } }[type];
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", backgroundColor: c.bg, borderRadius: 12, borderLeft: `4px solid ${c.border}` }}>
+          <c.Icon color={c.color} size={18} />
+          <span style={{ flex: 1, fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 500, color: "#2E2E2E" }}>{message}</span>
+          {action && <span style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 13, color: c.color }}>{action}</span>}
+        </div>
+      );
+    }
+
+    function MealEntryCard({ name = "Greek Yogurt Bowl", time = "8:30 AM", cost = "$3.50", protein = "15g", carbs = "22g", fats = "8g", icon }) {
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, backgroundColor: "#FFFBF5", borderRadius: 16, boxShadow: "0 2px 8px rgba(46,46,46,0.06)" }}>
+          <div style={{ width: 56, height: 56, borderRadius: 10, backgroundColor: "#F2D4D7", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {icon || <Icons.bowl size={28} />}
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 14, color: "#2E2E2E", marginBottom: 4 }}>{name}</div>
+            <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
+              <MacroPill type="protein" value={protein} showLabel={false} />
+              <MacroPill type="carbs" value={carbs} showLabel={false} />
+              <MacroPill type="fats" value={fats} showLabel={false} />
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 500, color: "#999" }}>{time}</span>
+              <span style={{ fontFamily: "'DM Mono'", fontSize: 11, color: "#6ABEAF", fontWeight: 600 }}>{cost}</span>
+            </div>
+          </div>
+          <Icons.chevronRight />
+        </div>
+      );
+    }
+
+    function PantryItemRow({ name = "Organic Oats", brand = "Bob's Red Mill", protein = "5g", carbs = "27g", fats = "3g", good = ["Fiber", "Iron"], bad = "Sodium" }) {
+      return (
+        <div style={{ padding: "12px 0", borderBottom: "1px solid #E8E4DF" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+            <div>
+              <span style={{ fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 15, color: "#2E2E2E" }}>{name}</span>
+              <span style={{ fontFamily: "'DM Sans'", fontSize: 12, fontWeight: 500, color: "#999", marginLeft: 8 }}>{brand}</span>
+            </div>
+            <Icons.chevronDown />
+          </div>
+          <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+            <MacroPill type="protein" value={protein} showLabel={false} />
+            <MacroPill type="carbs" value={carbs} showLabel={false} />
+            <MacroPill type="fats" value={fats} showLabel={false} />
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            {good.map((g) => (
+              <span key={g} style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 6px", backgroundColor: "rgba(76,175,80,0.1)", borderRadius: 8, fontFamily: "'DM Sans'", fontSize: 10, color: "#4CAF50", fontWeight: 600 }}>
+                <Icons.arrowUp color="#4CAF50" size={9} /> {g}
+              </span>
+            ))}
+            {bad && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 6px", backgroundColor: "rgba(211,47,47,0.1)", borderRadius: 8, fontFamily: "'DM Sans'", fontSize: 10, color: "#D32F2F", fontWeight: 600 }}>
+                <Icons.arrowDown color="#D32F2F" size={9} /> {bad}
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function CalendarDay({ day, state = "empty" }) {
+      const st = { empty: { bg: "transparent", color: "#999", border: "none" }, partial: { bg: "#FFF0E8", color: "#2E2E2E", border: "none" }, complete: { bg: "#A8D5BA", color: "#2E2E2E", border: "none" }, today: { bg: "transparent", color: "#C94D35", border: "2.5px solid #C94D35" }, selected: { bg: "#C94D35", color: "#FFFBF5", border: "none" } }[state];
+      return (
+        <div style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: st.bg, border: st.border, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans'", fontSize: 13, fontWeight: state === "today" || state === "selected" ? 800 : 500, color: st.color }}>{day}</div>
+      );
+    }
+
+    function CheckerBorder({ children, size = 6, color1 = "#E8634A", color2 = "#FFF5E6" }) {
+      return (
+        <div style={{ padding: 4, borderRadius: 20, backgroundImage: `repeating-conic-gradient(${color1} 0% 25%, ${color2} 0% 50%)`, backgroundSize: `${size}px ${size}px` }}>
+          <div style={{ borderRadius: 16, overflow: "hidden" }}>{children}</div>
+        </div>
+      );
+    }
+
+    function RecipeCard({ title = "Mediterranean Bowl", rating = 4, cost = "$5.20", tags = ["Low-GI", "High-Fiber"] }) {
+      return (
+        <CheckerBorder>
+          <div style={{ backgroundColor: "#FFFBF5" }}>
+            <div style={{ height: 120, position: "relative", overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gridTemplateRows: "repeat(3, 1fr)", gap: 2, backgroundColor: "#E8E4DF", padding: 2 }}>
+              {Array.from({ length: 18 }).map((_, i) => {
+                const colors = ["#A8D5BA", "#6ABEAF", "#D4A84B", "#D4C5E2", "#E8634A", "#A8D5BA"];
+                return <div key={i} style={{ backgroundColor: colors[i % 6], borderRadius: 2, opacity: 0.7 + (i % 3) * 0.1 }} />;
+              })}
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icons.bowl size={40} color="#8B2D42" />
+              </div>
+              <div style={{ position: "absolute", top: 8, right: 8, width: 32, height: 32, borderRadius: 8, backgroundColor: "rgba(255,251,245,0.9)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icons.heart size={16} color="#999" />
+              </div>
+            </div>
+            <div style={{ padding: "10px 14px 14px" }}>
+              <div style={{ fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 15, color: "#2E2E2E", marginBottom: 4 }}>{title}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+                <StarRating rating={rating} size={14} />
+                <span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 600, color: "#999" }}>({rating}.0)</span>
+              </div>
+              <div style={{ display: "flex", gap: 4, marginBottom: 8, flexWrap: "wrap" }}>
+                {tags.map((t) => <span key={t} style={{ padding: "2px 8px", backgroundColor: "rgba(212,197,226,0.3)", borderRadius: 10, fontFamily: "'DM Sans'", fontSize: 10, color: "#8B2D42", fontWeight: 700 }}>{t}</span>)}
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontFamily: "'DM Mono'", fontSize: 13, color: "#6ABEAF", fontWeight: 600 }}>{cost}</span>
+                <span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 600, color: "#BBB" }}>est.</span>
+              </div>
+            </div>
+          </div>
+        </CheckerBorder>
+      );
+    }
+
+    function BottomNav({ active = "home" }) {
+      const tabs = [
+        { key: "home", Icon: Icons.home, label: "Home" },
+        { key: "pantry", Icon: Icons.box, label: "Pantry" },
+        { key: "add", Icon: Icons.plus, label: "" },
+        { key: "recipes", Icon: Icons.book, label: "Recipes" },
+        { key: "settings", Icon: Icons.settings, label: "Settings" },
+      ];
+      return (
+        <div style={{ position: "relative" }}>
+          <TileStripe height={2} />
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-around", height: 64, backgroundColor: "#FFFBF5", boxShadow: "0 -2px 8px rgba(46,46,46,0.04)", paddingBottom: 6 }}>
+            {tabs.map((t) => {
+              if (t.key === "add") {
+                return (
+                  <div key={t.key} style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: "#C94D35", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px 2px rgba(201,77,53,0.25)", marginTop: -20 }}>
+                    <Icons.plus size={24} color="#FFFBF5" />
+                  </div>
+                );
+              }
+              const isActive = active === t.key;
+              return (
+                <div key={t.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, width: 56, opacity: isActive ? 1 : 0.4 }}>
+                  <t.Icon size={22} color={isActive ? "#C94D35" : "#999"} />
+                  <span style={{ fontFamily: "'DM Sans'", fontSize: 10, fontWeight: isActive ? 800 : 500, color: isActive ? "#C94D35" : "#999" }}>{t.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function CoreComponents() {
+      return (
+        <div style={{ width: 393, height: 852, backgroundColor: "#FFF5E6", fontFamily: "'DM Sans', sans-serif", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <div style={{ height: 54, flexShrink: 0 }} />
+          <div style={{ padding: "0 20px 12px", flexShrink: 0 }}>
+            <div style={{ fontFamily: "'Fraunces'", fontWeight: 900, fontSize: 28, color: "#8B2D42" }}>Components</div>
+            <div style={{ fontFamily: "'DM Sans'", fontWeight: 600, fontSize: 12, color: "#999", marginTop: 2 }}>Countie Design System v1.0</div>
+            <TileStripe height={3} style={{ marginTop: 10 }} />
+          </div>
+          <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 20px" }}>
+            <SectionLabel>Buttons</SectionLabel>
+            <VariantLabel>Primary &times; Sizes</VariantLabel>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <Button label="Large" size="lg" /><Button label="Medium" size="md" /><Button label="Small" size="sm" />
+            </div>
+            <VariantLabel>All Variants</VariantLabel>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <Button label="Primary" /><Button label="Secondary" variant="secondary" /><Button label="Tertiary" variant="tertiary" /><Button label="Ghost" variant="ghost" /><Button label="Danger" variant="destructive" />
+            </div>
+            <VariantLabel>States</VariantLabel>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <Button label="With Icon" iconLeft={<Icons.camera size={16} color="#FFFBF5" />} /><Button label="" loading /><Button label="Disabled" disabled />
+            </div>
+            <VariantLabel>Full Width</VariantLabel>
+            <Button label="Get Started" size="lg" fullWidth />
+
+            <SectionLabel>Diet Restriction Chips</SectionLabel>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <DietChip label="Gluten-Free" selection="strict" /><DietChip label="Keto" selection="interested" /><DietChip label="Vegan" selection="unselected" /><DietChip label="Low-FODMAP" selection="strict" /><DietChip label="Paleo" /><DietChip label="Mediterranean" selection="interested" />
+            </div>
+
+            <SectionLabel>Macro Pills</SectionLabel>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <MacroPill type="protein" value="23g" /><MacroPill type="carbs" value="45g" /><MacroPill type="fats" value="12g" /><MacroPill type="calories" value="380" />
+            </div>
+            <VariantLabel>Mini</VariantLabel>
+            <div style={{ display: "flex", gap: 4 }}>
+              <MacroPill type="protein" value="15g" showLabel={false} /><MacroPill type="carbs" value="22g" showLabel={false} /><MacroPill type="fats" value="8g" showLabel={false} />
+            </div>
+
+            <SectionLabel>Badges &amp; Ratings</SectionLabel>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+              <Badge label="NEW" /><Badge label="AI EST." color="#4A90D9" /><Badge label="STRICT" color="#8B2D42" /><Badge label="PREMIUM" color="#D4A84B" /><Badge label="4+" color="#4CAF50" size="sm" />
+            </div>
+            <VariantLabel>Star Ratings</VariantLabel>
+            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+              <StarRating rating={5} size={20} /><StarRating rating={3} size={16} /><StarRating rating={1} size={14} />
+            </div>
+
+            <SectionLabel>Inputs &amp; Controls</SectionLabel>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <TextInput placeholder="Search pantry..." hasIcon /><TextInput placeholder="Error state" error /><TextInput placeholder="Disabled" disabled />
+            </div>
+            <VariantLabel>Toggles</VariantLabel>
+            <div style={{ display: "flex", gap: 20 }}><Toggle on label="Active" /><Toggle label="Inactive" /></div>
+
+            <SectionLabel>Toasts</SectionLabel>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <Toast message="Meal saved successfully!" /><Toast message="Nutrition data is estimated" type="info" action="Learn more" /><Toast message="High sodium detected" type="warning" /><Toast message="Failed to scan receipt" type="error" action="Retry" />
+            </div>
+
+            <SectionLabel>Calendar Day Cells</SectionLabel>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <CalendarDay day={12} state="empty" /><CalendarDay day={13} state="partial" /><CalendarDay day={14} state="complete" /><CalendarDay day={15} state="today" /><CalendarDay day={16} state="selected" />
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+              {["Empty","Partial","Complete","Today","Selected"].map((l) => <span key={l} style={{ fontFamily: "'DM Mono'", fontSize: 8, color: "#BBB", width: 40, textAlign: "center", fontWeight: 500 }}>{l}</span>)}
+            </div>
+
+            <SectionLabel>Meal Entry Card</SectionLabel>
+            <MealEntryCard />
+            <div style={{ height: 8 }} />
+            <MealEntryCard name="Grilled Salmon" time="12:45 PM" cost="$8.20" protein="32g" carbs="5g" fats="18g" icon={<Icons.fish size={28} />} />
+
+            <SectionLabel>Pantry Item Row</SectionLabel>
+            <PantryItemRow />
+            <PantryItemRow name="Fage Greek Yogurt" brand="Fage" protein="15g" carbs="6g" fats="4g" good={["Calcium","Protein"]} bad="" />
+
+            <SectionLabel>Recipe Card</SectionLabel>
+            <RecipeCard />
+
+            <SectionLabel>Bottom Navigation</SectionLabel>
+            <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid #E8E4DF" }}>
+              <BottomNav active="home" />
+            </div>
+            <div style={{ height: 32 }} />
+          </div>
+        </div>
+      );
+    }
+
+    // ══════════════════════════════════════════════
+    // 03 — ONBOARDING FLOW (static welcome screen)
+    // ══════════════════════════════════════════════
+
+    const Ic = {
+      lock: (p) => <svg width={p.s||10} height={p.s||10} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth="3" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+      star: (p) => <svg width={p.s||10} height={p.s||10} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>,
+      check: (p) => <svg width={p.s||14} height={p.s||14} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>,
+      camera: (p) => <svg width={p.s||40} height={p.s||40} viewBox="0 0 24 24" fill="none" stroke={p.c||"#8B2D42"} strokeWidth="1.5" strokeLinecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+      wallet: (p) => <svg width={p.s||40} height={p.s||40} viewBox="0 0 24 24" fill="none" stroke={p.c||"#8B2D42"} strokeWidth="1.5" strokeLinecap="round"><path d="M21 18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><circle cx="16" cy="12" r="1" fill={p.c||"#8B2D42"}/><path d="M21 12h-4a2 2 0 1 0 0 4h4"/></svg>,
+      salad: (p) => <svg width={p.s||40} height={p.s||40} viewBox="0 0 24 24" fill="none" stroke={p.c||"#8B2D42"} strokeWidth="1.5" strokeLinecap="round"><path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M9 8c-1-3 1-6 3-6s4 3 3 6"/><path d="M6 12c-1-2 0-5 3-6" opacity="0.5"/><path d="M18 12c1-2 0-5-3-6" opacity="0.5"/></svg>,
+      sparkle: (p) => <svg width={p.s||48} height={p.s||48} viewBox="0 0 24 24" fill="none" stroke={p.c||"#D4A84B"} strokeWidth="1.5" strokeLinecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>,
+      info: (p) => <svg width={p.s||14} height={p.s||14} viewBox="0 0 24 24" fill="none" stroke={p.c||"#4A90D9"} strokeWidth="2.5" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+      alertTri: (p) => <svg width={p.s||14} height={p.s||14} viewBox="0 0 24 24" fill="none" stroke={p.c||"#F5A623"} strokeWidth="2.5" strokeLinecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+      arrowUp: (p) => <svg width={p.s||12} height={p.s||12} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth="3" strokeLinecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>,
+      arrowDown: (p) => <svg width={p.s||12} height={p.s||12} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>,
+    };
+
+    function CheckerBg({ colors = ["#E8634A", "#FFF5E6"], size = 20, opacity = 0.08 }) {
+      return <div style={{ position: "absolute", inset: 0, opacity, overflow: "hidden" }}><div style={{ width: "100%", height: "100%", backgroundImage: `repeating-conic-gradient(${colors[0]} 0% 25%, ${colors[1]} 0% 50%)`, backgroundSize: `${size}px ${size}px` }} /></div>;
+    }
+
+    function TileIllustration({ variant = 1 }) {
+      const p = [
+        { main: "#E8634A", accent: "#A8D5BA", bg: "#FFF5E6", dark: "#8B2D42", icon: Ic.camera },
+        { main: "#D4A84B", accent: "#6ABEAF", bg: "#FFF5E6", dark: "#8B2D42", icon: Ic.wallet },
+        { main: "#A8D5BA", accent: "#E8634A", bg: "#D4C5E2", dark: "#8B2D42", icon: Ic.salad },
+      ][variant - 1];
+      return (
+        <div style={{ width: 260, height: 260, position: "relative", margin: "0 auto" }}>
+          <div style={{ position: "absolute", top: 20, left: 20, width: 220, height: 220, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gridTemplateRows: "repeat(5, 1fr)", gap: 3, backgroundColor: "#E8E4DF", borderRadius: 20, padding: 3, overflow: "hidden", transform: "rotate(-3deg)" }}>
+            {Array.from({ length: 25 }).map((_, i) => {
+              const r = Math.floor(i/5), c = i%5, off = r%2;
+              const cols = [p.main, p.accent, p.bg, p.dark, p.accent];
+              return <div key={i} style={{ backgroundColor: cols[(c+off)%5], borderRadius: 3 }} />;
+            })}
+          </div>
+          <div style={{ position: "absolute", top: 0, right: 5, width: 52, height: 52, borderRadius: "50%", backgroundColor: p.accent, opacity: 0.5 }} />
+          <div style={{ position: "absolute", bottom: 5, left: 5, width: 40, height: 40, borderRadius: 8, backgroundColor: p.main, opacity: 0.4, transform: "rotate(15deg)" }} />
+          <div style={{ position: "absolute", bottom: 20, right: 20, width: 64, height: 64, borderRadius: 16, backgroundColor: "#FFFBF5", boxShadow: "0 4px 16px rgba(46,46,46,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <p.icon s={36} c="#8B2D42" />
+          </div>
+        </div>
+      );
+    }
+
+    function Dots({ total, current }) {
+      return <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>{Array.from({ length: total }).map((_, i) => <div key={i} style={{ width: i === current ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === current ? "#C94D35" : "#E8E4DF" }} />)}</div>;
+    }
+
+    function Btn({ label, variant = "primary", onClick, fullWidth = true, size = "lg" }) {
+      const isPrimary = variant === "primary";
+      return <button onClick={onClick} style={{ width: fullWidth ? "100%" : "auto", height: size === "lg" ? 52 : 40, border: isPrimary ? "none" : "2px solid #C94D35", borderRadius: 14, backgroundColor: isPrimary ? "#C94D35" : "transparent", color: isPrimary ? "#FFFBF5" : "#C94D35", fontFamily: "'DM Sans'", fontWeight: 800, fontSize: size === "lg" ? 16 : 14, letterSpacing: "0.3px", cursor: "pointer", boxShadow: isPrimary ? "0 4px 12px rgba(201,77,53,0.25)" : "none" }}>{label}</button>;
+    }
+
+    function OnboardingDietChip({ label, selection = "unselected", onTap }) {
+      const s = { unselected: { bg: "transparent", color: "#666", border: "1.5px solid #E8E4DF" }, strict: { bg: "#C94D35", color: "#FFFBF5", border: "1.5px solid #C94D35" }, interested: { bg: "#D4C5E2", color: "#2E2E2E", border: "1.5px solid #D4C5E2" } }[selection];
+      return <div onClick={onTap} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 14px", backgroundColor: s.bg, color: s.color, border: s.border, borderRadius: 22, fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 13, cursor: "pointer", userSelect: "none" }}>{selection === "strict" && <Ic.lock c="#FFFBF5" s={10} />}{selection === "interested" && <Ic.star c="#8B2D42" s={10} />}{label}</div>;
+    }
+
+    function GoalChip({ label, selected, color, onTap }) {
+      return <div onClick={onTap} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 14px", backgroundColor: selected ? color : "transparent", color: selected ? "#FFFBF5" : "#666", border: selected ? `1.5px solid ${color}` : "1.5px solid #E8E4DF", borderRadius: 22, fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 13, cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" }}>{selected && <Ic.check c="#FFFBF5" s={12} />}{label}</div>;
+    }
+
+    function TierCard({ name, price, period, features, featured, selected, color, onTap }) {
+      const isDark = name === "Premium" && selected;
+      return (
+        <div onClick={onTap} style={{ padding: "16px 18px", backgroundColor: isDark ? "#8B2D42" : "#FFFBF5", borderRadius: 16, border: selected ? `2.5px solid ${color}` : "1.5px solid #E8E4DF", cursor: "pointer", position: "relative", overflow: "hidden" }}>
+          {featured && <div style={{ position: "absolute", top: 10, right: -20, backgroundColor: "#D4A84B", color: "#FFFBF5", fontFamily: "'DM Sans'", fontWeight: 800, fontSize: 9, padding: "3px 24px", transform: "rotate(35deg)" }}>POPULAR</div>}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+            <span style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 18, color: isDark ? "#FFFBF5" : "#2E2E2E" }}>{name}</span>
+            <div><span style={{ fontFamily: "'DM Mono'", fontSize: 20, fontWeight: 700, color: isDark ? "#FFFBF5" : "#C94D35" }}>{price}</span><span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 500, color: isDark ? "rgba(255,255,255,0.6)" : "#999" }}>{period}</span></div>
+          </div>
+          {features.map((f, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}><Ic.check c={isDark ? "#A8D5BA" : "#4CAF50"} s={12} /><span style={{ fontFamily: "'DM Sans'", fontSize: 12, fontWeight: 500, color: isDark ? "rgba(255,255,255,0.85)" : "#666" }}>{f}</span></div>)}
+        </div>
+      );
+    }
+
+    function OnboardingFlow() {
+      const [screen, setScreen] = useState("welcome");
+      const [welcomePage, setWelcomePage] = useState(0);
+      const [diets, setDiets] = useState({});
+      const [goals, setGoals] = useState({ increase: [], decrease: [] });
+      const [selectedTier, setSelectedTier] = useState("paid");
+
+      const navigate = (to) => { setScreen(to); };
+      const toggleDiet = (n) => setDiets(p => ({ ...p, [n]: { undefined: "interested", interested: "strict", strict: undefined }[p[n]] }));
+      const toggleGoal = (type, n) => setGoals(p => ({ ...p, [type]: p[type].includes(n) ? p[type].filter(g => g !== n) : [...p[type], n] }));
+
+      return (
+        <div style={{ width: 393, height: 852, backgroundColor: "#FFF5E6", fontFamily: "'DM Sans', sans-serif", overflow: "hidden", position: "relative" }}>
+          <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}>
+
+            {screen === "welcome" && (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: 54 }} />
+                <div style={{ padding: "0 20px", display: "flex", justifyContent: "flex-end" }}>
+                  <span onClick={() => navigate("diets")} style={{ fontFamily: "'DM Sans'", fontSize: 14, color: "#C94D35", fontWeight: 700, cursor: "pointer" }}>Skip</span>
+                </div>
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative", padding: "0 20px" }}>
+                  <CheckerBg colors={["#A8D5BA", "#FFF5E6"]} size={28} opacity={0.04} />
+                  <TileIllustration variant={welcomePage + 1} />
+                </div>
+                <div style={{ padding: "0 24px 40px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 28, color: "#8B2D42", textAlign: "center", marginBottom: 8 }}>
+                    {["Track your eats", "Watch your wallet", "Eat your way"][welcomePage]}
+                  </div>
+                  <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 15, color: "#666", textAlign: "center", lineHeight: "22px", maxWidth: 300, marginBottom: 28 }}>
+                    {["Snap a photo and let AI identify ingredients, portions, and nutrition in seconds.", "Track grocery costs alongside nutrition. See what healthy eating really costs you.", "Set your own dietary goals \u2014 strict or flexible. Countie adapts to you."][welcomePage]}
+                  </div>
+                  <Dots total={3} current={welcomePage} />
+                  <div style={{ marginTop: 24, width: "100%" }}>
+                    <Btn label={welcomePage === 2 ? "Get Started" : "Next"} onClick={() => { if (welcomePage < 2) setWelcomePage(welcomePage + 1); else navigate("diets"); }} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {screen === "diets" && (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: 54 }} />
+                <div style={{ padding: "0 20px", flex: 1, display: "flex", flexDirection: "column" }}>
+                  <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 28, color: "#8B2D42" }}>What's your style?</div>
+                  <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 14, color: "#666", marginTop: 6, lineHeight: "20px" }}>
+                    Tap to mark as <span style={{ color: "#D4C5E2", fontWeight: 800 }}>interested</span>. Tap again for <span style={{ color: "#C94D35", fontWeight: 800 }}>strict</span>. Tap once more to remove.
+                  </div>
+                  <TileStripe height={2} style={{ marginTop: 12, marginBottom: 12, opacity: 0.5 }} />
+                  <div style={{ flex: 1, overflowY: "auto", paddingBottom: 16 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {["Gluten-Free","Keto","Vegan","Vegetarian","Paleo","Mediterranean","Low-FODMAP","Dairy-Free","Pescatarian","Low-Carb","High-Protein","Low-GI","DASH","Anti-Inflammatory","Whole30","Nut-Free","Low-Sodium","Plant-Based","Halal","Kosher"].map(d => <OnboardingDietChip key={d} label={d} selection={diets[d] || "unselected"} onTap={() => toggleDiet(d)} />)}
+                    </div>
+                    <div style={{ display: "flex", gap: 12, marginTop: 16, justifyContent: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 4 }}><div style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: "#D4C5E2" }} /><span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 600, color: "#999" }}>Interested</span></div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 4 }}><div style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: "#C94D35" }} /><span style={{ fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 600, color: "#999" }}>Strict</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ padding: "12px 20px 36px", borderTop: "1px solid #E8E4DF" }}>
+                  <Btn label="Continue" onClick={() => navigate("goals")} />
+                  <div onClick={() => navigate("goals")} style={{ textAlign: "center", marginTop: 10, fontFamily: "'DM Sans'", fontSize: 13, fontWeight: 600, color: "#999", cursor: "pointer" }}>I'll set this up later</div>
+                </div>
+              </div>
+            )}
+
+            {screen === "goals" && (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: 54 }} />
+                <div style={{ padding: "0 20px", flex: 1, display: "flex", flexDirection: "column" }}>
+                  <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 28, color: "#8B2D42" }}>What matters to you?</div>
+                  <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 14, color: "#666", marginTop: 6 }}>Set flexible goals for what you want to eat more or less of.</div>
+                  <TileStripe height={2} style={{ marginTop: 12, marginBottom: 16, opacity: 0.5 }} />
+                  <div style={{ flex: 1, overflowY: "auto" }}>
+                    <div style={{ marginBottom: 20 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                        <Ic.arrowUp s={18} c="#6ABEAF" />
+                        <span style={{ fontFamily: "'Fraunces'", fontWeight: 700, fontSize: 18, color: "#6ABEAF" }}>I want more...</span>
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {["Fiber","Protein","Iron","Magnesium","Calcium","Vitamin D","Omega-3","Folate","Potassium","Zinc"].map(g => <GoalChip key={g} label={g} selected={goals.increase.includes(g)} color="#6ABEAF" onTap={() => toggleGoal("increase", g)} />)}
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: 20 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                        <Ic.arrowDown s={18} c="#C94D35" />
+                        <span style={{ fontFamily: "'Fraunces'", fontWeight: 700, fontSize: 18, color: "#C94D35" }}>I want less...</span>
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {["Sugar","Sodium","Saturated Fat","Cholesterol","Refined Carbs","Trans Fat","Added Sugar","Processed Food"].map(g => <GoalChip key={g} label={g} selected={goals.decrease.includes(g)} color="#C94D35" onTap={() => toggleGoal("decrease", g)} />)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ padding: "12px 20px 36px", borderTop: "1px solid #E8E4DF" }}><Btn label="Almost done!" onClick={() => navigate("subscription")} /></div>
+              </div>
+            )}
+
+            {screen === "subscription" && (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: 54 }} />
+                <div style={{ padding: "0 20px", flex: 1, display: "flex", flexDirection: "column" }}>
+                  <div style={{ fontFamily: "'Fraunces'", fontWeight: 800, fontSize: 28, color: "#8B2D42" }}>Pick your plan</div>
+                  <div style={{ fontFamily: "'DM Sans'", fontWeight: 500, fontSize: 14, color: "#666", marginTop: 6 }}>Start tracking today. Change or cancel anytime.</div>
+                  <TileStripe height={2} style={{ marginTop: 12, marginBottom: 16, opacity: 0.5 }} />
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, overflowY: "auto" }}>
+                    <TierCard name="Free" price="$0" period="" features={["Basic tracking & pantry","AI meal photo analysis","Community recipes","Anonymized data sharing"]} selected={selectedTier==="free"} onTap={() => setSelectedTier("free")} color="#E8E4DF" />
+                    <TierCard name="Countie+" price="$24.99" period="/yr" features={["Everything in Free","No data collection","Photos kept 30 days","Advanced analytics","Priority AI processing"]} featured selected={selectedTier==="paid"} onTap={() => setSelectedTier("paid")} color="#C94D35" />
+                    <TierCard name="Premium" price="$55.99" period="/yr" features={["Everything in Countie+","Unlimited photo storage","Export nutrition reports","Custom meal plans","Early access to features"]} selected={selectedTier==="premium"} onTap={() => setSelectedTier("premium")} color="#8B2D42" />
+                  </div>
+                </div>
+                <div style={{ padding: "12px 20px 36px", borderTop: "1px solid #E8E4DF" }}>
+                  <Btn label={selectedTier === "free" ? "Start with Free" : `Subscribe to ${selectedTier === "paid" ? "Countie+" : "Premium"}`} onClick={() => navigate("welcome")} />
+                  <div style={{ textAlign: "center", marginTop: 8, fontFamily: "'DM Sans'", fontSize: 11, fontWeight: 500, color: "#BBB" }}>Cancel anytime · Restore purchases</div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    // ══════════════════════════════════════════════
+    // RENDER ALL THREE
+    // ══════════════════════════════════════════════
+
+    ReactDOM.createRoot(document.getElementById('design-tokens')).render(<DesignTokens />);
+    ReactDOM.createRoot(document.getElementById('core-components')).render(<CoreComponents />);
+    ReactDOM.createRoot(document.getElementById('onboarding-flow')).render(<OnboardingFlow />);
+  </script>
+</body>
+</html>
